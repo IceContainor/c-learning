@@ -1,6 +1,14 @@
-#include <stdio.h>
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+typedef struct phones {
+    char make[50];
+    char model[50];
+    int price;
+    struct phones *next;
+} Phones;           ///构建结构体
 
 int main()
 {
@@ -17,21 +25,29 @@ int main()
     void CheckRepeatedDigits(int n);///函数9声明
     void ComputeCompoundInterest(int a, int b);///函数10声明
     void is_prime(int n);///函数11声明
+    ///函数12用到的声明如下
+    Phones* read_list(void);
+    void write_list(Phones *head);
+    Phones* insert_model(Phones *head);
+    Phones* remove_make(Phones *head);
+    Phones* remove_model(Phones *head);
+    Phones* update_price(Phones *head);
+    void print_list(Phones *head);
 
-    printf("<menu>_____________________________________________________________________________________________\n");
+    printf("<menu>_____________________________________________________________________________________________\n\n");
     printf("0. Exit\n");
-    printf("1. CalculateAreaRectangles\n");
-    printf("2. ConvertSecondsToHoursMinutesSeconds\n");
-    printf("3. PrintCircle\n");
-    printf("4. CalculateAreaTriangleWithUserInput\n");
-    printf("5. ConvertNumberToWord\n");
-    printf("6. CompareDates\n");                                                ///打印菜单
-    printf("7. ReverseDigits\n");
-    printf("8. FindHCF_LCM\n");
-    printf("9. CheckRepeatedDigits\n");
-    printf("10. ComputeCompoundInterest\n");
-    printf("11. CheckIfPrime\n");
-    printf("12. LinkedListFileMemoryOperations\n\n");
+    printf("1. Calculate Area Rectangles\n");
+    printf("2. Convert Seconds To Hours,Minutes,Seconds\n");
+    printf("3. Print Circle\n");
+    printf("4. Calculate Area Triangle With User Input\n");
+    printf("5. Convert Number To Word\n");
+    printf("6. Compare Dates\n");                                                ///打印菜单
+    printf("7. Reverse Digits\n");
+    printf("8. Find HCF_LCM\n");
+    printf("9. Check Repeated Digits\n");
+    printf("10. Compute Compound Interest\n");
+    printf("11. Check If Prime\n");
+    printf("12. Linked List File Memory Operations\n\n");
     line();
 
     while (1){         ///程序循环体
@@ -171,9 +187,17 @@ int main()
         }
 
         else if (options==12){                                                            ///option=12
+            Phones *head = read_list();    ///1.读取或创建链表
+            write_list(head);             ///2.把链表写入文件
+            head = insert_model(head);      ///3.插入新节点
+            head = remove_make(head);       ///4.删除make
+            head = remove_model(head);      ///5.删除model
+            head = update_price(head);     ///6.改变价格
+            print_list(head);       ///打印链表内容
+            line();
 
         }
-        
+
         else {printf("Please enter a valid number!");}
 
     }
@@ -467,4 +491,178 @@ void is_prime(int n){       ///函数11
         }
     }
     printf("Is prime\n");
+}
+
+Phones* read_list(void) {       ///函数12     read_list函数
+    Phones *head = NULL;
+    Phones *tail = NULL;
+    FILE *list = fopen("phones.txt", "r");
+    if (list == NULL) {
+        list = fopen("phones.txt", "w");    ///如果没有文件，新建文件
+        printf("No file found!\n");
+    }
+    else {
+        char buffer[100];
+        while (fgets(buffer, sizeof(buffer), list) != NULL) {
+            Phones *phone = (Phones *)malloc(sizeof(Phones));
+            if (phone == NULL) {
+                printf("Memory can't be allocated!\n");
+                return NULL;
+            }
+            else {phone->next = NULL;}
+            if (sscanf(buffer, "%s\t%s\t%d\n", phone->make, phone->model, &phone->price)==3) {
+                if (head == NULL) {
+                    head = phone;
+                    tail = phone;
+                }
+                else {                          ///如果有文件，加载文件到链表并返回链表
+                    tail->next = phone;
+                    tail = phone;
+                }
+            }
+            else {free(phone);}
+        }
+    }
+    fclose(list);
+    return head;
+}
+void write_list(Phones *head) {     ///函数12     write_list函数
+    FILE *list = fopen("phones.txt", "w");
+    Phones *curr = head;
+    while (curr != NULL) {
+        fprintf(list, "%s\t%s\t%d\n", curr->make, curr->model, curr->price);
+        curr = curr->next;                  ///把链表写入文件
+    }
+    fclose(list);
+}
+Phones* insert_model(Phones *head) {       ///函数12     insert_model函数
+    Phones *phone = (Phones *)malloc(sizeof(Phones));
+    if (phone == NULL) {
+        printf("Memory can't be allocated!\n");
+        return NULL;
+    }
+    else {
+        phone->next = NULL;
+        printf("Enter the make of the phone:");
+        scanf("%s", phone->make);
+        printf("Enter the model of the phone:");
+        scanf("%s", phone->model);
+        printf("Enter the prince pf the phone:");
+        scanf("%d", &phone->price);
+        if (head == NULL) {
+            head = phone;
+        }
+        else {
+            Phones *curr = head;
+            while (curr->next!=NULL) {
+                curr = curr->next;
+            }
+            curr->next = phone;
+        }
+    }
+    return head;
+}
+Phones* remove_make(Phones *head) {     ///函数12     remove_make函数
+    int count=0;
+    if (head == NULL) {
+        printf("No information in the list!\n");
+    }
+    else {
+        char make_del[50];
+        printf("Pleaase enter the make you want to delet:(Enter None to skip)");
+        scanf("%s", make_del);
+        if (strcmp(make_del, "None")==0) {
+            return head;
+        }
+        while (head != NULL && strcmp(head->make, make_del) == 0) {
+            Phones *temp = head;
+            head = head->next;
+            free(temp);
+            count ++;
+        }
+        Phones *curr = head;
+        while (curr!=NULL && curr->next!=NULL) {
+            if (strcmp(curr->next->make, make_del) == 0) {
+                Phones *temp = curr->next;
+                curr->next = temp->next;
+                free(temp);
+                count ++;
+            }
+            else {
+                curr = curr->next;
+            }
+        }
+    }
+    if (!count) printf("No this count in the list!\n");
+    return head;
+}
+Phones* remove_model(Phones *head) {     ///函数12     remove_model函数
+    int count=0;
+    if (head == NULL) {
+        printf("No information in the list!\n");
+    }
+    else {
+        char model_del[50];
+        printf("Pleaase enter the make you want to delet:(Enter None to skip)");
+        scanf("%s", model_del);
+        if (strcmp(model_del, "None")==0) {
+            return head;
+        }
+        while (head != NULL && strcmp(head->model, model_del) == 0) {
+            Phones *temp = head;
+            head = head->next;
+            free(temp);
+            count ++;
+        }
+        Phones *curr = head;
+        while (curr!=NULL && curr->next!=NULL) {
+            if (strcmp(curr->next->model, model_del) == 0) {
+                Phones *temp = curr->next;
+                curr->next = temp->next;
+                free(temp);
+                count ++;
+            }
+            else {
+                curr = curr->next;
+            }
+        }
+    }
+    if (!count) printf("No this model in the list\n");
+    return head;
+}
+Phones* update_price(Phones *head) {       ///函数12     update_prince函数
+    if (head == NULL) {
+        printf("No infomation in the list!\n");
+        return NULL;
+    }
+    else {
+        char temp_make[50];
+        char temp_model[50];
+        int temp_price;
+        printf("Please enter the 'make, model, price' you want to up date:");
+        scanf("%s %s %d", temp_make, temp_model, &temp_price);
+        Phones *curr = head;
+        while (curr != NULL) {
+            if(strcmp(curr->make, temp_make)==0 && strcmp(curr->model, temp_model)==0) {
+                curr->price = temp_price;
+                return head;
+            }
+            curr=curr->next;
+        }
+        printf("No make or model in the list!\n");
+        return head;
+    }
+}
+void print_list(Phones *head) {         ///函数12     print_list函数
+    if (head == NULL) {
+        printf("No information int the list!\n\n");
+        return;
+    }
+    Phones *curr = head;
+    printf("==========================Phone Infomation==========================\n");
+    while (curr != NULL) {
+        printf("%s\t%s\t%d\n", curr->make, curr->model, curr->price);
+        curr= curr->next;
+    }
+    printf("====================================================================\n");
 }

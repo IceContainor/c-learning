@@ -1,0 +1,4 @@
+Huawei	Mate80	4500
+Huawei	Pura80	7000
+Xiaomi	Redmi15	4500
+Samsung	Galaxy	4500
